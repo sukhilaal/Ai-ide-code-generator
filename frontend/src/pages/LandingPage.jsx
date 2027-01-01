@@ -11,7 +11,6 @@ import {
   Layers,
   Code2,
   Zap,
-  BarChart3,
   Lightbulb,
 } from 'lucide-react';
 import { loginWithGoogle } from '../store/authSlice.js';
@@ -332,34 +331,40 @@ export default function LandingPage() {
         </h2>
       </section>
 
-      {/* Bento Metrics Grid matching reference */}
+      {/* Meaningful Core Workflow Bento Grid */}
       <section id="metrics" className="max-w-6xl mx-auto px-6 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Sky-Blue Card */}
           <div className="rounded-3xl bg-gradient-to-br from-[#0B6BC4] to-[#3CA9F4] text-white p-6 flex flex-col justify-between min-h-[290px]">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-extrabold tracking-tight uppercase">CloudIDE</span>
+              <span className="text-xs font-bold tracking-[0.08em] uppercase opacity-90">
+                01 · File Structure
+              </span>
               <span className="w-9 h-9 rounded-full bg-white text-zinc-950 flex items-center justify-center">
-                <BarChart3 className="w-4 h-4" />
+                <Layers className="w-4 h-4" />
               </span>
             </div>
-            <div className="bg-white text-zinc-950 rounded-2xl p-5 mt-12">
-              <div className="text-[40px] font-bold tracking-[-0.04em] leading-none">100+</div>
+            <div className="bg-white text-zinc-950 rounded-2xl p-5 mt-10">
+              <h3 className="text-lg font-bold tracking-[-0.02em] leading-snug">
+                Real folders, not chat dumps
+              </h3>
               <p className="mt-2 text-xs text-zinc-600 leading-relaxed">
-                Free starter credits ready for building and previewing complete apps instantly.
+                Every prompt creates organized frontend and backend files directly inside your project Explorer with clean VS Code-style icons.
               </p>
             </div>
           </div>
 
-          {/* Light Gray Editorial Card */}
+          {/* Light Gray Card */}
           <div className="rounded-3xl bg-[#F4F5F7] text-zinc-950 p-6 flex flex-col justify-between min-h-[290px]">
             <div>
-              <div className="text-xs font-medium text-zinc-500">End-to-end execution</div>
-              <div className="mt-2 text-[44px] font-semibold tracking-[-0.04em] leading-none">
-                100%
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                02 · Editor &amp; Preview
               </div>
+              <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] leading-tight">
+                Edit, save, and run in one click
+              </h3>
             </div>
-            <div className="mt-10">
+            <div className="mt-8">
               <div className="flex items-center gap-2 mb-3">
                 <span className="w-8 h-8 rounded-full bg-zinc-900 text-white text-[10px] font-bold flex items-center justify-center">
                   H5
@@ -375,7 +380,7 @@ export default function LandingPage() {
                 </span>
               </div>
               <p className="text-xs text-zinc-600 leading-relaxed">
-                “Real file explorer, Monaco editor, live static preview, and integrated terminal working seamlessly together.”
+                Multi-tab Monaco editor with unsaved indicators, Ctrl/Cmd+S save, and instant sandboxed HTML/CSS/JS live preview.
               </p>
             </div>
           </div>
@@ -383,19 +388,23 @@ export default function LandingPage() {
           {/* Electric Lime + Black Stacked Card */}
           <div className="flex flex-col gap-4 min-h-[290px]">
             <div className="flex-1 rounded-3xl bg-[#D7FF5A] text-zinc-950 p-6 flex flex-col justify-between">
-              <div className="text-xs font-semibold text-zinc-800">Generated Code</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-800">
+                03 · Cloud Terminal
+              </div>
               <div>
-                <div className="text-[44px] font-bold tracking-[-0.04em] leading-none">
-                  520k+
-                </div>
+                <h3 className="text-2xl font-bold tracking-[-0.03em] leading-tight">
+                  Built-in interactive shell
+                </h3>
                 <p className="mt-2 text-xs text-zinc-800 leading-relaxed">
-                  Lines of clean frontend and backend code organized into real folders automatically.
+                  Sync your workspace from MongoDB and run Node, React, or Vite projects right inside your browser.
                 </p>
               </div>
             </div>
-            <div className="rounded-2xl bg-zinc-950 text-white px-6 py-5 flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">Languages Supported</span>
-              <span className="text-2xl font-bold tracking-[-0.03em]">20+</span>
+            <div className="rounded-2xl bg-zinc-950 text-white px-6 py-4 flex items-center justify-between">
+              <span className="text-xs font-medium text-zinc-400">Zero local setup required</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#D7FF5A]">
+                Ready
+              </span>
             </div>
           </div>
         </div>
