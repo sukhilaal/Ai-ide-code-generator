@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { Command, Send, Square, Wrench, Loader2, TerminalSquare, User, PanelRightClose } from 'lucide-react';
+import { Send, Square, Wrench, Loader2, TerminalSquare, User, PanelRightClose } from 'lucide-react';
 import { setCredits } from '../store/authSlice.js';
 import { API_BASE_URL } from '../lib/api.js';
 
@@ -146,10 +146,9 @@ export default function AiChatPanel({ projectId, onFileChanged, onClose }) {
   return (
     <aside className="h-full flex flex-col bg-zinc-50 dark:bg-zinc-900/90 border-l border-zinc-200 dark:border-zinc-800">
       <div className="h-9 px-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-          <Command className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
           Agent
-        </div>
+        </span>
         <div className="flex items-center gap-1.5">
           {working && (
             <span className="flex items-center gap-1 text-[11px] text-indigo-400">
