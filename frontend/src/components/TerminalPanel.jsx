@@ -44,10 +44,15 @@ export default function TerminalPanel({ projectId }) {
       path: '/api/terminal/socket.io',
       withCredentials: true,
       transports: ['polling', 'websocket'],
+      reconnectionAttempts: 8,
+      reconnectionDelay: 2500,
     });
     socketRef.current = socket;
 
+    let showedWakeMessage = false;
+
     socket.on('connect', () => {
+      showedWakeMessage = false;
       setStatus('connected');
       socket.emit('terminal:start', {
         projectId,
@@ -77,8 +82,15 @@ export default function TerminalPanel({ projectId }) {
     });
 
     socket.on('connect_error', (err) => {
-      setStatus('error');
-      term.writeln(`\r\n\x1b[31mConnection error: ${err.message}\x1b[0m`);
+      setStatus('reconnecting');
+      if (!showedWakeMessage) {
+        showedWakeMessage = true;
+        term.writeln(
+          '\r\n\x1b[33mWaking up backend server... please wait a few seconds.\x1b[0m'
+        );
+      } else if (err?.message && !/xhr poll|websocket/i.test(err.message)) {
+        term.writeln(`\r\n\x1b[31mConnection error: ${err.message}\x1b[0m`);
+      }
     });
 
     const inputDisposable = term.onData((data) => {
