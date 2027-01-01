@@ -179,9 +179,10 @@ app.use('/api/file', requireAuth, forwardTo(SERVICES.file));
 app.use('/api/ai', aiLimiter, requireAuth, forwardTo(SERVICES.ai));
 app.use('/api/payment', paymentLimiter, requireAuth, forwardTo(SERVICES.payment));
 
-// Terminal HTTP / socket.io polling proxy (keep path intact for socket.io)
+// Terminal HTTP / socket.io polling proxy (preserve full /api/terminal prefix for socket.io)
 app.use('/api/terminal', requireAuth, (req, res) => {
   attachInternalHeaders(req, req.user?.id || req.user?._id || null);
+  req.url = req.originalUrl;
   proxy.web(req, res, { target: SERVICES.terminal });
 });
 

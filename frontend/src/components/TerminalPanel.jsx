@@ -43,7 +43,7 @@ export default function TerminalPanel({ projectId }) {
     const socket = io(API_BASE_URL || undefined, {
       path: '/api/terminal/socket.io',
       withCredentials: true,
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
     });
     socketRef.current = socket;
 
