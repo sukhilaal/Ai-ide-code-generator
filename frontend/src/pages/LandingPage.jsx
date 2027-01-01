@@ -1,11 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion } from 'motion/react';
 import {
   ArrowUpRight,
   Loader2,
-  Star,
   Globe,
   TerminalSquare,
   Layers,
@@ -134,16 +133,49 @@ const TECH_MARQUEE = [
   'Razorpay',
 ];
 
+const TYPING_PROMPTS = [
+  'Build a modern calculator in HTML, CSS & JS',
+  'Create a SaaS analytics dashboard',
+  'Build a task kanban board with React',
+  'Create an Express REST API with auth',
+  'Build a markdown notes studio',
+  'Create a developer portfolio landing page',
+];
+
 export default function LandingPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, loading, signingIn, error } = useSelector((s) => s.auth);
+  const [heroPrompt, setHeroPrompt] = useState('');
+  const [promptIndex, setPromptIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(0);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!loading && user) {
       navigate('/dashboard', { replace: true });
     }
   }, [user, loading, navigate]);
+
+  useEffect(() => {
+    const current = TYPING_PROMPTS[promptIndex];
+    let timeout;
+
+    if (!deleting && charIndex < current.length) {
+      timeout = setTimeout(() => setCharIndex((c) => c + 1), 48);
+    } else if (!deleting && charIndex === current.length) {
+      timeout = setTimeout(() => setDeleting(true), 1600);
+    } else if (deleting && charIndex > 0) {
+      timeout = setTimeout(() => setCharIndex((c) => c - 1), 24);
+    } else {
+      setDeleting(false);
+      setPromptIndex((i) => (i + 1) % TYPING_PROMPTS.length);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [charIndex, deleting, promptIndex]);
+
+  const typedPlaceholder = TYPING_PROMPTS[promptIndex].slice(0, charIndex);
 
   const handleLogin = async () => {
     const res = await dispatch(loginWithGoogle());
@@ -275,16 +307,44 @@ export default function LandingPage() {
               ))}
             </div>
 
-            {/* Subtle rating footer matching the reference */}
-            <div className="mt-7 flex flex-col items-center gap-1.5 text-zinc-900/80">
-              <span className="text-[12px] font-medium tracking-tight">
-                Rated 4.9/5 by developers worldwide
-              </span>
-              <div className="flex items-center gap-0.5 text-amber-400">
-                {[...Array(5)].map((_, idx) => (
-                  <Star key={idx} className="w-3.5 h-3.5 fill-amber-400" />
-                ))}
-              </div>
+            {/* Interactive typing prompt box replacing fake rating */}
+            <div className="mt-7 px-4 flex justify-center">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleLogin();
+                }}
+                className="w-full max-w-xl flex items-center gap-2 rounded-full bg-white/95 text-zinc-900 p-1.5 pl-5 shadow-xl shadow-sky-900/15 border border-white"
+              >
+                <div className="relative flex-1 min-w-0">
+                  <input
+                    value={heroPrompt}
+                    onChange={(e) => setHeroPrompt(e.target.value)}
+                    className="w-full bg-transparent py-2 text-xs sm:text-sm font-medium text-zinc-900 outline-none relative z-10"
+                    aria-label="Describe a project to build"
+                  />
+                  {!heroPrompt && (
+                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-xs sm:text-sm font-mono text-zinc-500 truncate max-w-full">
+                      {typedPlaceholder}
+                      <span className="ml-0.5 inline-block w-[2px] h-4 bg-zinc-900 animate-pulse" />
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={signingIn}
+                  className="pl-4 pr-1.5 py-1.5 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-[11px] font-bold tracking-[0.06em] uppercase transition flex items-center gap-2 shrink-0 cursor-pointer disabled:opacity-70"
+                >
+                  <span>Build</span>
+                  <span className="w-6 h-6 rounded-full bg-[#D7FF5A] text-zinc-950 flex items-center justify-center">
+                    {signingIn ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    )}
+                  </span>
+                </button>
+              </form>
             </div>
           </div>
         </section>
