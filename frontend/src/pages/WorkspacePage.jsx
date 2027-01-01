@@ -22,21 +22,26 @@ import {
   markTabSaved,
   removeTabIfDeleted,
   setSaveStatus,
+  setEditorMode,
 } from '../store/editorSlice.js';
 import {
   toggleExplorer,
   toggleAiPanel,
   toggleTerminal,
+  setPanelVisibility,
 } from '../store/uiSlice.js';
 
 export default function WorkspacePage() {
   const { projectId } = useParams();
   const dispatch = useDispatch();
   const { showExplorer, showAiPanel, showTerminal } = useSelector((s) => s.ui);
+  const openTabs = useSelector((s) => s.editor.tabs);
 
   const [project, setProject] = useState(null);
   const [previewTree, setPreviewTree] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [running, setRunning] = useState(false);
+  const [runToken, setRunToken] = useState(0);
   const [error, setError] = useState('');
 
   const loadTree = useCallback(async () => {
@@ -135,6 +140,56 @@ export default function WorkspacePage() {
     },
     [dispatch, loadTree]
   );
+
+  // Save all dirty tabs, re-sync tree, and compile/run all files together
+  const handleRunProject = useCallback(async () => {
+    setRunning(true);
+    setError('');
+    try {
+      const dirtyTabs = openTabs.filter((t) => t.dirty);
+      for (const tab of dirtyTabs) {
+        await api.patch(`/api/file/${tab._id}`, { content: tab.content });
+        dispatch(markTabSaved({ id: tab._id, content: tab.content }));
+      }
+
+      const { data } = await api.get(`/api/file/tree/${projectId}?includeContent=true`);
+      const nextTree = data.tree || [];
+      dispatch(setTree(nextTree));
+      setPreviewTree(nextTree);
+
+      // Detect whether project has static HTML files vs Node/React package.json
+      const hasFile = (nodes, predicate) => {
+        for (const n of nodes || []) {
+          if (n.type === 'file' && predicate(n)) return true;
+          if (n.type === 'folder' && hasFile(n.children, predicate)) return true;
+        }
+        return false;
+      };
+
+      const hasHtml = hasFile(
+        nextTree,
+        (f) => f.name.toLowerCase() === 'index.html' || f.extension === 'html'
+      );
+      const hasPackageJson = hasFile(
+        nextTree,
+        (f) => f.name.toLowerCase() === 'package.json'
+      );
+
+      if (hasHtml) {
+        dispatch(setEditorMode('preview'));
+        setRunToken((n) => n + 1);
+      } else if (hasPackageJson) {
+        dispatch(setPanelVisibility({ showTerminal: true }));
+      } else {
+        dispatch(setEditorMode('preview'));
+        setRunToken((n) => n + 1);
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to run project'));
+    } finally {
+      setRunning(false);
+    }
+  }, [openTabs, projectId, dispatch]);
 
   // Live updates as AI agent streams file_changed SSE events
   const handleAiFileChanged = useCallback(
@@ -246,7 +301,13 @@ export default function WorkspacePage() {
         {/* Center Editor + Bottom Terminal */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
           <div className="flex-1 min-h-0">
-            <EditorPanel onSaveTab={handleSaveTab} previewTree={previewTree} />
+            <EditorPanel
+              onSaveTab={handleSaveTab}
+              onRunProject={handleRunProject}
+              running={running}
+              runToken={runToken}
+              previewTree={previewTree}
+            />
           </div>
           {showTerminal && (
             <div className="h-56 shrink-0">

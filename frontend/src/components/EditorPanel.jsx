@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Editor from '@monaco-editor/react';
-import { X, Save, Check, Eye, Code2, Loader2 } from 'lucide-react';
+import { X, Save, Check, Eye, Code2, Loader2, Play } from 'lucide-react';
 import {
   setActiveTab,
   closeTab,
@@ -11,7 +11,7 @@ import {
 import { FileIcon } from './FileIcon.jsx';
 import PreviewPane from './PreviewPane.jsx';
 
-export default function EditorPanel({ onSaveTab, previewTree }) {
+export default function EditorPanel({ onSaveTab, onRunProject, running = false, runToken = 0, previewTree }) {
   const dispatch = useDispatch();
   const { tabs, activeTabId, mode, saveStatus, tree } = useSelector((s) => s.editor);
   const theme = useSelector((s) => s.ui.theme);
@@ -75,6 +75,23 @@ export default function EditorPanel({ onSaveTab, previewTree }) {
         </div>
 
         <div className="flex items-center gap-1.5 px-2 shrink-0 border-l border-zinc-200 dark:border-zinc-800">
+          {onRunProject && (
+            <button
+              onClick={onRunProject}
+              disabled={running}
+              className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60 transition shadow-sm"
+              type="button"
+              title="Save, compile, and run all project files"
+            >
+              {running ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <Play className="w-3 h-3 fill-current" />
+              )}
+              <span>Run</span>
+            </button>
+          )}
+
           {activeTab && mode === 'editor' && (
             <button
               onClick={() => onSaveTab(activeTab)}
@@ -124,7 +141,7 @@ export default function EditorPanel({ onSaveTab, previewTree }) {
       {/* Main area */}
       <div className="flex-1 min-h-0">
         {mode === 'preview' ? (
-          <PreviewPane tree={previewTree || tree} tabs={tabs} />
+          <PreviewPane tree={previewTree || tree} tabs={tabs} runToken={runToken} />
         ) : activeTab ? (
           <Editor
             height="100%"

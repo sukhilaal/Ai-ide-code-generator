@@ -9,7 +9,7 @@ function flattenFiles(nodes, acc = []) {
   return acc;
 }
 
-export default function PreviewPane({ tree = [], tabs = [] }) {
+export default function PreviewPane({ tree = [], tabs = [], runToken = 0 }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -86,7 +86,7 @@ export default function PreviewPane({ tree = [], tabs = [] }) {
         </div>
       </div>
       <iframe
-        key={reloadKey}
+        key={`${runToken}-${reloadKey}`}
         title="Live Preview"
         sandbox="allow-scripts allow-forms allow-modals"
         srcDoc={srcDoc}
