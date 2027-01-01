@@ -47,7 +47,7 @@ export default function EditorPanel({ onSaveTab, onRunProject, running = false, 
                 }}
                 className={`group h-full px-3 flex items-center gap-2 text-xs border-r border-zinc-200 dark:border-zinc-800 cursor-pointer shrink-0 select-none transition ${
                   isActive
-                    ? 'bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border-t-2 border-t-indigo-500'
+                    ? 'bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border-t-2 border-t-[#0C75CC]'
                     : 'text-zinc-500 hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60'
                 }`}
               >
@@ -96,7 +96,7 @@ export default function EditorPanel({ onSaveTab, onRunProject, running = false, 
             <button
               onClick={() => onSaveTab(activeTab)}
               disabled={saveStatus === 'saving'}
-              className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-60 transition"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#065AA6] hover:bg-[#0C75CC] text-white disabled:opacity-60 transition cursor-pointer"
               type="button"
               title="Save (Ctrl/Cmd + S)"
             >

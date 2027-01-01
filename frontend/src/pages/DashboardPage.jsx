@@ -71,9 +71,9 @@ export default function DashboardPage() {
         <aside className="hidden md:flex w-56 flex-col p-4 border-r border-zinc-200 dark:border-zinc-800 gap-1 shrink-0">
           <button
             onClick={() => setFilter('all')}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+            className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-tight transition ${
               filter === 'all'
-                ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                ? 'bg-[#065AA6] text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900'
             }`}
             type="button"
@@ -82,9 +82,9 @@ export default function DashboardPage() {
           </button>
           <button
             onClick={() => setFilter('starred')}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+            className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-tight transition ${
               filter === 'starred'
-                ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                ? 'bg-[#065AA6] text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900'
             }`}
             type="button"
@@ -93,7 +93,7 @@ export default function DashboardPage() {
           </button>
           <button
             onClick={() => navigate('/pricing')}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition mt-2"
+            className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-tight text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition mt-2"
             type="button"
           >
             <CreditCard className="w-4 h-4" /> Credits & Pricing
@@ -102,21 +102,24 @@ export default function DashboardPage() {
 
         {/* Main content */}
         <main className="flex-1 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div className="mb-7 p-6 rounded-3xl text-white flex flex-wrap items-center justify-between gap-4 shadow-sm" style={{ background: 'linear-gradient(135deg, #065AA6 0%, #0C75CC 60%, #2B9EEB 100%)' }}>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight">
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/75 mb-1">
+                Workspace
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em]">
                 {filter === 'starred' ? 'Starred Projects' : 'Your Projects'}
               </h1>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-white/80 mt-1">
                 Create a workspace or reopen an existing project.
               </p>
             </div>
             <button
               onClick={() => setShowCreate(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.06em] bg-[#D7FF5A] hover:bg-[#c8f542] text-zinc-950 transition cursor-pointer"
               type="button"
             >
-              <Plus className="w-4 h-4" /> New Project
+              <Plus className="w-4 h-4 stroke-[2.5]" /> New Project
             </button>
           </div>
 
@@ -148,7 +151,7 @@ export default function DashboardPage() {
                   layout
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="group p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 hover:border-indigo-500/50 transition cursor-pointer flex flex-col justify-between min-h-[150px]"
+                  className="group p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 hover:border-[#0C75CC] transition cursor-pointer flex flex-col justify-between min-h-[155px]"
                   onClick={() => navigate(`/workspace/${project._id}`)}
                 >
                   <div>
@@ -247,7 +250,7 @@ export default function DashboardPage() {
                 <button
                   type="submit"
                   disabled={creating || !name.trim()}
-                  className="px-4 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-[0.06em] bg-[#D7FF5A] hover:bg-[#c8f542] text-zinc-950 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                 >
                   {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Create Project

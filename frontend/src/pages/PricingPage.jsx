@@ -138,32 +138,32 @@ export default function PricingPage() {
               return (
                 <div
                   key={plan.id}
-                  className={`p-6 rounded-2xl border flex flex-col justify-between ${
+                  className={`p-6 rounded-3xl border flex flex-col justify-between ${
                     isPro
-                      ? 'border-indigo-500 bg-indigo-500/5 shadow-lg shadow-indigo-500/10'
+                      ? 'border-[#0C75CC] bg-[#065AA6] text-white shadow-xl shadow-sky-900/15'
                       : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <h2 className="text-lg font-semibold">{plan.name}</h2>
+                      <h2 className="text-lg font-semibold tracking-[-0.02em]">{plan.name}</h2>
                       {isPro && (
-                        <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full bg-[#D7FF5A] text-zinc-950">
                           Popular
                         </span>
                       )}
                     </div>
                     <div className="mt-4 flex items-baseline gap-1">
-                      <span className="text-3xl font-bold">₹{plan.amountInr}</span>
-                      <span className="text-xs text-zinc-500">/ pack</span>
+                      <span className="text-3xl font-bold tracking-[-0.03em]">₹{plan.amountInr}</span>
+                      <span className={`text-xs ${isPro ? 'text-white/75' : 'text-zinc-500'}`}>/ pack</span>
                     </div>
-                    <p className="mt-1 text-xs font-medium text-indigo-500">
+                    <p className={`mt-1 text-xs font-semibold ${isPro ? 'text-[#D7FF5A]' : 'text-[#0C75CC]'}`}>
                       {plan.credits} AI credits
                     </p>
-                    <ul className="mt-5 space-y-2.5 text-xs text-zinc-600 dark:text-zinc-300">
+                    <ul className={`mt-5 space-y-2.5 text-xs ${isPro ? 'text-white/90' : 'text-zinc-600 dark:text-zinc-300'}`}>
                       {(plan.features || []).map((feat) => (
                         <li key={feat} className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                          <Check className={`w-4 h-4 shrink-0 ${isPro ? 'text-[#D7FF5A]' : 'text-emerald-500'}`} />
                           <span>{feat}</span>
                         </li>
                       ))}
@@ -173,12 +173,12 @@ export default function PricingPage() {
                   <button
                     disabled={plan.id === 'free' || buyingPlan !== null}
                     onClick={() => handleBuy(plan.id)}
-                    className={`mt-6 w-full py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 ${
+                    className={`mt-6 w-full py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.06em] transition flex items-center justify-center gap-2 cursor-pointer ${
                       plan.id === 'free'
                         ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500 cursor-default'
                         : isPro
-                        ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                        : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90'
+                        ? 'bg-[#D7FF5A] hover:bg-[#c8f542] text-zinc-950'
+                        : 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90'
                     }`}
                     type="button"
                   >

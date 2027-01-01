@@ -181,9 +181,9 @@ export default function AiChatPanel({ projectId, onFileChanged, onClose }) {
             )}
 
             <div
-              className={`max-w-[88%] rounded-xl px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
+              className={`max-w-[88%] rounded-2xl px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
                 msg.role === 'user'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[#065AA6] text-white'
                   : 'bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200'
               }`}
             >
@@ -258,7 +258,7 @@ export default function AiChatPanel({ projectId, onFileChanged, onClose }) {
             <button
               type="submit"
               disabled={!input.trim()}
-              className="p-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40 shrink-0"
+              className="p-2 rounded-full bg-[#D7FF5A] hover:bg-[#c8f542] text-zinc-950 disabled:opacity-40 shrink-0 cursor-pointer"
               title="Send"
             >
               <Send className="w-4 h-4" />
