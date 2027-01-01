@@ -86,7 +86,7 @@ export default function LoadingSplash({ onFinish }) {
         className="mt-10 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-900/75 hover:text-zinc-950 bg-white/50 hover:bg-white/80 backdrop-blur-sm transition cursor-pointer"
         type="button"
       >
-        Skip →
+        Lets go in →
       </button>
     </motion.div>
   );
