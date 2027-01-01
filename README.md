@@ -1,4 +1,8 @@
-# AI Cloud IDE (Multi-Agent Code Editor)
+# Your Ai-IDE (Multi-Agent Code Editor)
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_App-D7FF5A?style=for-the-badge&logo=vercel&logoColor=09090B)](https://ai-ide-code-generator.vercel.app)
+[![Backend API](https://img.shields.io/badge/Backend_API-Render_Live-0C75CC?style=for-the-badge&logo=render&logoColor=white)](https://ai-ide-backend-lcpp.onrender.com/health)
+[![GitHub Repo](https://img.shields.io/badge/Visibility-Public-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sukhilaal/ai-ide-code-generator)
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -17,7 +21,20 @@
 ![Docker](https://img.shields.io/badge/Docker-Microservices-2496ED?logo=docker&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Frontend_Deploy-000000?logo=vercel&logoColor=white)
 
-A browser IDE combining a VS Code-style Monaco editor, a LangGraph.js AI coding agent (OpenRouter / DeepSeek), live static HTML/CSS/JS preview, integrated xterm.js + node-pty terminal, Firebase Google Auth, Redis sessions, and Razorpay credit billing.
+A browser IDE combining a VS Code-style Monaco editor, an AI coding agent (OpenRouter / DeepSeek), live static HTML/CSS/JS preview, integrated xterm.js + `node-pty` terminal, Firebase Google Auth, Redis sessions, and Razorpay credit billing.
+
+## Verification & LLM Agent Checks
+
+| Check | Status | Details |
+|---|---|---|
+| **Live Microservices Health (`/health/services`)** | ✅ `6/6` (200 OK) | `auth`, `project`, `file`, `ai`, `terminal`, `payment` all healthy on Render |
+| **Frontend Production Build (`vite build`)** | ✅ Pass | Deployed live on Vercel with zero build errors |
+| **Backend JS Syntax Check (`node --check`)** | ✅ `23/23` Pass | All gateway, shared, and service modules verified |
+| **Structured File-Creation Protocol** | ✅ Verified | Server-side `<file path="...">` writer creates real folders/files inside the project root (no raw chat dumps, no invented IDs) |
+| **Live Terminal (`Socket.IO` + `node-pty`)** | ✅ Verified | Authenticated session cookie, interactive `bash` shell, workspace sync from MongoDB |
+| **One-Click `Run` & Static Preview** | ✅ Verified | Auto-saves dirty tabs and bundles HTML/CSS/JS into a sandboxed iframe |
+
+> *Note: Automated quantitative LLM benchmark evals (e.g., HumanEval / SWE-bench pass rates) have not yet been run against this deployment. Model ID is configurable via `OPENROUTER_MODEL`.*
 
 ## Architecture
 
