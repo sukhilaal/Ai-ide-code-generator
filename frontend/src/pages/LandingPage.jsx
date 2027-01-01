@@ -13,6 +13,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { loginWithGoogle } from '../store/authSlice.js';
+import LoadingSplash from '../components/LoadingSplash.jsx';
 
 const HERO_CARDS = [
   {
@@ -146,6 +147,7 @@ export default function LandingPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, loading, signingIn, error } = useSelector((s) => s.auth);
+  const [showSplash, setShowSplash] = useState(true);
   const [heroPrompt, setHeroPrompt] = useState('');
   const [promptIndex, setPromptIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
@@ -186,6 +188,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-950 overflow-x-hidden">
+      {showSplash && <LoadingSplash onFinish={() => setShowSplash(false)} />}
       {/* Outer white frame matching the reference */}
       <div className="p-2 sm:p-4 max-w-[1440px] mx-auto">
         {/* Atmospheric Sky-Blue Hero Card */}
