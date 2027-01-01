@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
+import { ChatOpenAI } from '@langchain/openai';
+import { SystemMessage, HumanMessage, AIMessage } from '@langchain/core/messages';
 import {
   connectDB,
   disconnectDB,
@@ -15,8 +17,17 @@ import {
   createUserModel,
   createProjectModel,
 } from '@ai-ide/shared';
-import { buildAgentGraph, toLangChainMessages } from './agent.js';
-import { extractTextContent } from './prompts.js';
+import {
+  SYSTEM_PROMPT,
+  compactTree,
+  buildContextWindow,
+  extractTextContent,
+} from './prompts.js';
+import {
+  createProjectFileWriter,
+  parseFileBlocks,
+  stripFileBlocks,
+} from './fileWriter.js';
 
 const PORT = Number(process.env.PORT || 8004);
 const AI_CREDIT_COST = Number(process.env.AI_CREDIT_COST || 10);
@@ -46,7 +57,7 @@ function sseWrite(res, event, data) {
   res.write(`data: ${JSON.stringify(data)}\n\n`);
 }
 
-// POST /chat - SSE streaming AI coding agent
+// POST /chat - SSE streaming AI coding agent that creates real folders & files
 app.post(
   '/chat',
   asyncHandler(async (req, res) => {
@@ -106,45 +117,79 @@ app.post(
     };
 
     try {
-      const graph = buildAgentGraph({
+      const apiKey = process.env.OPENROUTER_API_KEY;
+      const modelId = process.env.OPENROUTER_MODEL || 'deepseek/deepseek-chat-v3-0324';
+      const baseURL = process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1';
+
+      if (!apiKey) {
+        throw new Error('OPENROUTER_API_KEY is not configured');
+      }
+
+      // 1. Inspect project tree first and prepare real file writer
+      emit('tool_start', { name: 'get_tree', args: { project: project.name } });
+      const writer = await createProjectFileWriter({
         projectId,
         userId: req.userId,
         emit,
       });
+      emit('tool_end', { name: 'get_tree' });
 
-      const lcMessages = toLangChainMessages(messages);
-      const stream = graph.streamEvents(
-        { messages: lcMessages },
-        {
-          version: 'v2',
-          signal: abortController.signal,
-          recursionLimit: 60,
-        }
+      const treeContext = JSON.stringify(compactTree(writer.tree || []));
+      const systemMsg = new SystemMessage(
+        `${SYSTEM_PROMPT}\n\n## Current Project\n- Project name: ${project.name}\n- Existing file tree (compact):\n${treeContext}`
       );
 
-      for await (const event of stream) {
-        if (clientDisconnected) break;
+      const windowed = buildContextWindow(messages);
+      const lcMessages = [
+        systemMsg,
+        ...windowed.map((m) =>
+          m.role === 'assistant' ? new AIMessage(m.content) : new HumanMessage(m.content)
+        ),
+      ];
 
-        if (event.event === 'on_chat_model_stream') {
-          const chunk = event.data?.chunk;
-          const text = extractTextContent(chunk?.content);
-          if (text) {
-            emit('text', { delta: text });
-          }
-        } else if (event.event === 'on_tool_start') {
-          emit('tool_start', {
-            name: event.name,
-            args: event.data?.input || {},
-          });
-        } else if (event.event === 'on_tool_end') {
-          emit('tool_end', {
-            name: event.name,
-          });
-        }
+      const llm = new ChatOpenAI({
+        model: modelId,
+        apiKey,
+        temperature: 0.2,
+        maxTokens: Number(process.env.OPENROUTER_MAX_TOKENS || 4096),
+        streaming: false,
+        configuration: {
+          baseURL,
+          defaultHeaders: {
+            'HTTP-Referer': process.env.OPENROUTER_APP_URL || 'http://localhost:5173',
+            'X-Title': process.env.OPENROUTER_APP_NAME || 'AI Cloud IDE',
+          },
+        },
+      });
+
+      emit('text', { delta: 'Planning project structure and generating files...\n' });
+
+      const response = await llm.invoke(lcMessages, { signal: abortController.signal });
+      const fullText = extractTextContent(response?.content);
+
+      // 2. Parse <file path="...">...</file> blocks and write REAL files/folders to MongoDB
+      const files = parseFileBlocks(fullText);
+      const createdPaths = [];
+
+      for (const f of files) {
+        if (clientDisconnected) break;
+        const saved = await writer.writeFile(f.path, f.content);
+        if (saved) createdPaths.push(f.path);
       }
 
       if (!clientDisconnected) {
-        emit('done', { credits: updatedUser.credits });
+        const cleanSummary = stripFileBlocks(fullText);
+        if (createdPaths.length > 0) {
+          const list = createdPaths.map((p) => `• ${p}`).join('\n');
+          emit('text', {
+            delta: `\nCreated/updated ${createdPaths.length} file(s) inside "${writer.rootFolderName}":\n${list}\n\n${cleanSummary || 'Switch to the Preview tab for static HTML/CSS/JS apps, or run commands in the Terminal below.'}`,
+          });
+        } else {
+          // If it's a pure conversational question (no files requested)
+          emit('text', { delta: cleanSummary || fullText });
+        }
+
+        emit('done', { credits: updatedUser.credits, filesCreated: createdPaths });
       }
     } catch (err) {
       if (clientDisconnected || err.name === 'AbortError') {
