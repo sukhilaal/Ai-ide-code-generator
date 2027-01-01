@@ -1,12 +1,11 @@
-# Render Blueprint for AI Cloud IDE Backend Microservices
-# Note: On free tier, Render services sleep after 15 min idle.
-# Set all secret env vars (MONGODB_URI, REDIS_URL, INTERNAL_SERVICE_SECRET, etc.) in the Render Dashboard.
+# Single-container Render Blueprint for AI Cloud IDE Backend
+# Runs API Gateway + all 6 microservices internally on localhost.
 services:
   - type: web
-    name: ai-ide-gateway
+    name: ai-ide-backend
     runtime: docker
     dockerContext: ./backend
-    dockerfilePath: ./backend/gateway/Dockerfile
+    dockerfilePath: ./backend/Dockerfile.allinone
     plan: free
     envVars:
       - key: PORT
@@ -14,35 +13,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: CLIENT_ORIGIN
-        sync: false
-      - key: REDIS_URL
-        sync: false
-      - key: INTERNAL_SERVICE_SECRET
-        sync: false
-      - key: AUTH_SERVICE_URL
-        sync: false
-      - key: PROJECT_SERVICE_URL
-        sync: false
-      - key: FILE_SERVICE_URL
-        sync: false
-      - key: AI_SERVICE_URL
-        sync: false
-      - key: TERMINAL_SERVICE_URL
-        sync: false
-      - key: PAYMENT_SERVICE_URL
-        sync: false
-
-  - type: web
-    name: ai-ide-auth
-    runtime: docker
-    dockerContext: ./backend
-    dockerfilePath: ./backend/services/auth/Dockerfile
-    plan: free
-    envVars:
-      - key: PORT
-        value: 8001
-      - key: NODE_ENV
-        value: production
+        value: https://ai-ide-code-generator.vercel.app
+      - key: OPENROUTER_MODEL
+        value: deepseek/deepseek-chat-v3-0324
       - key: MONGODB_URI
         sync: false
       - key: REDIS_URL
@@ -55,105 +28,7 @@ services:
         sync: false
       - key: FIREBASE_PRIVATE_KEY
         sync: false
-
-  - type: web
-    name: ai-ide-project
-    runtime: docker
-    dockerContext: ./backend
-    dockerfilePath: ./backend/services/project/Dockerfile
-    plan: free
-    envVars:
-      - key: PORT
-        value: 8002
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
-      - key: REDIS_URL
-        sync: false
-      - key: INTERNAL_SERVICE_SECRET
-        sync: false
-      - key: FILE_SERVICE_URL
-        sync: false
-
-  - type: web
-    name: ai-ide-file
-    runtime: docker
-    dockerContext: ./backend
-    dockerfilePath: ./backend/services/file/Dockerfile
-    plan: free
-    envVars:
-      - key: PORT
-        value: 8003
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
-      - key: INTERNAL_SERVICE_SECRET
-        sync: false
-
-  - type: web
-    name: ai-ide-ai
-    runtime: docker
-    dockerContext: ./backend
-    dockerfilePath: ./backend/services/ai/Dockerfile
-    plan: free
-    envVars:
-      - key: PORT
-        value: 8004
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
-      - key: REDIS_URL
-        sync: false
-      - key: INTERNAL_SERVICE_SECRET
-        sync: false
-      - key: FILE_SERVICE_URL
-        sync: false
       - key: OPENROUTER_API_KEY
-        sync: false
-      - key: OPENROUTER_MODEL
-        value: deepseek/deepseek-chat-v3-0324
-
-  - type: web
-    name: ai-ide-terminal
-    runtime: docker
-    dockerContext: ./backend
-    dockerfilePath: ./backend/services/terminal/Dockerfile
-    plan: free
-    envVars:
-      - key: PORT
-        value: 8005
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
-      - key: REDIS_URL
-        sync: false
-      - key: INTERNAL_SERVICE_SECRET
-        sync: false
-      - key: FILE_SERVICE_URL
-        sync: false
-      - key: CLIENT_ORIGIN
-        sync: false
-
-  - type: web
-    name: ai-ide-payment
-    runtime: docker
-    dockerContext: ./backend
-    dockerfilePath: ./backend/services/payment/Dockerfile
-    plan: free
-    envVars:
-      - key: PORT
-        value: 8006
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
-      - key: REDIS_URL
-        sync: false
-      - key: INTERNAL_SERVICE_SECRET
         sync: false
       - key: RAZORPAY_KEY_ID
         sync: false
