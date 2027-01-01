@@ -1,14 +1,41 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --teal-primary: #0E4D52;
+  --teal-mid: #15686F;
+  --teal-dark: #083438;
+  --teal-canvas: #071b1e;
+  --amber: #F5A623;
+  --amber-soft: #FDE68A;
+  --lime: #78C81E;
+  --cream: #FAF9F5;
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    overflow-x: clip;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    max-width: 100vw;
+    overflow-x: clip;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
+}
+
+.font-display {
+  font-family: 'Caveat Brush', 'Architects Daughter', cursive;
+}
+
+.font-hand {
+  font-family: 'Architects Daughter', 'Caveat Brush', cursive;
 }
 
 /* Smooth infinite horizontal marquee */
@@ -31,14 +58,119 @@
   animation-play-state: paused;
 }
 
-.animate-marquee-slow {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll 42s linear infinite;
+/* Sweeping ray-traced glass glow for hero display text */
+@keyframes ray-sweep {
+  0% {
+    background-position: -180% 0;
+  }
+  100% {
+    background-position: 180% 0;
+  }
 }
 
-.animate-marquee-slow:hover {
-  animation-play-state: paused;
+.glass-ray-text {
+  color: #FFFFFF;
+  text-shadow: 0 2px 24px rgba(245, 166, 35, 0.28);
+  position: relative;
+}
+
+/* Running red border beam on buttons & interactive pills */
+@keyframes beam-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-red-beam {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-red-beam::before {
+  content: '';
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(from 0deg, transparent 70%, #EF4444 88%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  animation: beam-spin 2.2s linear infinite;
+  z-index: -2;
+}
+
+.btn-red-beam:hover::before {
+  opacity: 1;
+}
+
+.btn-red-beam::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: var(--beam-bg, #0E4D52);
+  z-index: -1;
+}
+
+/* Running white border beam on Trending Project cards */
+.card-white-beam {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.card-white-beam::before {
+  content: '';
+  position: absolute;
+  inset: -130%;
+  background: conic-gradient(from 0deg, transparent 72%, rgba(255, 255, 255, 0.92) 90%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: beam-spin 3s linear infinite;
+  z-index: -2;
+}
+
+.card-white-beam:hover::before {
+  opacity: 1;
+}
+
+.card-white-beam::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: inherit;
+  background: #083438;
+  z-index: -1;
+}
+
+/* Splash wave motion */
+@keyframes wave-slide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-wave-slow {
+  animation: wave-slide 6s linear infinite;
+}
+
+.animate-wave-fast {
+  animation: wave-slide 3.8s linear infinite reverse;
+}
+
+@keyframes orb-spin {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-orb-grid {
+  animation: orb-spin 5s linear infinite;
 }
 
 /* Custom sleek scrollbars */
@@ -52,12 +184,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.35);
+  background: rgba(21, 104, 111, 0.5);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.55);
+  background: rgba(245, 166, 35, 0.65);
 }
 
 .xterm {

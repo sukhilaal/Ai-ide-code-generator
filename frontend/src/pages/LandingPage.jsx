@@ -1,144 +1,89 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion } from 'motion/react';
 import {
   ArrowUpRight,
   Loader2,
-  Star,
-  Globe,
+  Moon,
+  Sun,
   TerminalSquare,
-  Layers,
+  FolderTree,
+  Play,
   Code2,
-  Zap,
-  BarChart3,
-  Lightbulb,
 } from 'lucide-react';
 import { loginWithGoogle } from '../store/authSlice.js';
-
-const HERO_CARDS = [
-  {
-    id: 'calc',
-    style: 'bg-white text-zinc-900',
-    tag: 'HTML / CSS / JS',
-    title: 'Modern Calculator',
-    metric: '3 files',
-    sub: 'Live Preview ready',
-  },
-  {
-    id: 'dash',
-    style: 'bg-zinc-950 text-white border border-white/10',
-    tag: 'REACT + VITE',
-    title: 'Analytics Dashboard',
-    metric: '12 modules',
-    sub: 'Charts & dark UI',
-    accent: true,
-  },
-  {
-    id: 'api',
-    style: 'bg-[#1D7BD8]/90 text-white backdrop-blur-md border border-white/20',
-    tag: 'NODE / EXPRESS',
-    title: 'REST API Starter',
-    metric: '8 routes',
-    sub: 'Auth & MongoDB',
-  },
-  {
-    id: 'ecom',
-    style: 'bg-white text-zinc-900',
-    tag: 'FULL-STACK',
-    title: 'Storefront UI',
-    metric: '18 files',
-    sub: 'Cart & Checkout',
-  },
-  {
-    id: 'notes',
-    style: 'bg-[#D7FF5A] text-zinc-950',
-    tag: 'PRODUCTIVITY',
-    title: 'Markdown Studio',
-    metric: '520k+',
-    sub: 'Snippets generated',
-  },
-  {
-    id: 'kanban',
-    style: 'bg-zinc-950 text-white border border-white/10',
-    tag: 'TAILWIND UI',
-    title: 'Task Kanban Board',
-    metric: '9 components',
-    sub: 'Drag & drop ready',
-    accent: true,
-  },
-];
+import { toggleTheme } from '../store/uiSlice.js';
+import { AnimatedCodeLogo } from '../components/AnimatedCodeLogo.jsx';
+import { CodeSplash } from '../components/CodeSplash.jsx';
 
 const TRENDING_PROJECTS = [
   {
     name: 'Modern Calculator',
     stack: 'HTML · CSS · JS',
-    desc: 'Responsive glassmorphic calculator with full keyboard support and instant preview.',
-    badge: 'TRENDING #1',
-    cardClass: 'bg-zinc-950 text-white border border-zinc-800',
-    badgeClass: 'bg-[#D7FF5A] text-zinc-950',
+    desc: 'Responsive interface with keyboard input and live instant preview.',
+    label: 'Trending',
   },
   {
-    name: 'SaaS Analytics Suite',
+    name: 'Analytics Dashboard',
     stack: 'React · Vite · Tailwind',
-    desc: 'Executive KPI dashboard with clean charts, filters, and dark mode built in.',
-    badge: 'POPULAR',
-    cardClass: 'bg-[#0E74D1] text-white',
-    badgeClass: 'bg-white/20 text-white',
+    desc: 'Clean KPI panels, dark workspace styling, and modular components.',
+    label: 'Popular',
   },
   {
-    name: 'Task Kanban Workspace',
+    name: 'Task Kanban Board',
     stack: 'React · Redux · Motion',
-    desc: 'Fluid project board with columns, tags, quick-add modals, and local persistence.',
-    badge: 'NEW',
-    cardClass: 'bg-[#D7FF5A] text-zinc-950',
-    badgeClass: 'bg-zinc-950 text-white',
+    desc: 'Organize columns, cards, and priorities with smooth drag transitions.',
+    label: 'Featured',
   },
   {
-    name: 'Express Auth API',
+    name: 'Express REST API',
     stack: 'Node.js · MongoDB · Redis',
-    desc: 'Production-ready REST API with session caching, validation, and rate limits.',
-    badge: 'BACKEND',
-    cardClass: 'bg-[#F4F5F7] text-zinc-950 border border-zinc-200',
-    badgeClass: 'bg-zinc-900 text-white',
+    desc: 'Structured backend routes, session caching, and clean error handling.',
+    label: 'Backend',
   },
   {
     name: 'Markdown Notes Studio',
     stack: 'HTML · CSS · JS',
-    desc: 'Split-pane live markdown editor with export, themes, and instant search.',
-    badge: 'STATIC',
-    cardClass: 'bg-white text-zinc-950 border border-zinc-200 shadow-sm',
-    badgeClass: 'bg-[#0E74D1] text-white',
+    desc: 'Fast split-pane editor with instant preview and clean typography.',
+    label: 'Static',
   },
   {
     name: 'Portfolio Landing Kit',
-    stack: 'React · Tailwind v4',
-    desc: 'Editorial developer portfolio with smooth scroll sections and project cards.',
-    badge: 'DESIGN',
-    cardClass: 'bg-zinc-900 text-white border border-zinc-800',
-    badgeClass: 'bg-white/15 text-white',
+    stack: 'React · Tailwind',
+    desc: 'Editorial developer showcase with smooth scrolling project cards.',
+    label: 'Design',
   },
 ];
 
-const TECH_MARQUEE = [
-  'React 18',
-  'Vite 6',
-  'Tailwind CSS',
-  'Monaco Editor',
-  'Node.js',
-  'Express',
-  'MongoDB Atlas',
-  'Upstash Redis',
-  'Socket.IO',
-  'OpenRouter',
-  'Firebase Auth',
-  'Razorpay',
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    title: 'Describe your app',
+    desc: 'Type a plain-English idea inside your workspace Agent panel.',
+    icon: TerminalSquare,
+  },
+  {
+    step: '02',
+    title: 'Real folders generated',
+    desc: 'Separate frontend and backend files appear live inside the explorer.',
+    icon: FolderTree,
+  },
+  {
+    step: '03',
+    title: 'Hit Run & preview',
+    desc: 'Edit in Monaco, save, and launch your project in one click.',
+    icon: Play,
+  },
 ];
 
 export default function LandingPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, loading, signingIn, error } = useSelector((s) => s.auth);
+  const theme = useSelector((s) => s.ui.theme);
+  const [showSplash, setShowSplash] = useState(true);
+  const [promptIdea, setPromptIdea] = useState('');
 
   useEffect(() => {
     if (!loading && user) {
@@ -154,274 +99,163 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-zinc-950 overflow-x-hidden">
-      {/* Outer white frame matching the reference */}
-      <div className="p-2 sm:p-4 max-w-[1440px] mx-auto">
-        {/* Atmospheric Sky-Blue Hero Card */}
-        <section
-          className="relative rounded-[28px] overflow-hidden text-white min-h-[650px] sm:min-h-[720px] flex flex-col justify-between shadow-sm"
-          style={{
-            background:
-              'radial-gradient(ellipse 80% 50% at 50% 92%, rgba(255,255,255,0.92) 0%, rgba(154,214,255,0.72) 28%, rgba(22,138,224,0.0) 65%), radial-gradient(circle at 18% 78%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 42%), radial-gradient(circle at 82% 76%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 44%), linear-gradient(180deg, #065AA6 0%, #0C75CC 42%, #2B9EEB 76%, #B4E1FF 100%)',
-          }}
-        >
-          {/* Minimal Navigation Bar */}
-          <header className="relative z-10 h-20 px-6 sm:px-10 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-white text-[#065AA6] flex items-center justify-center font-extrabold text-sm tracking-tighter">
-                <Code2 className="w-4 h-4 stroke-[2.5]" />
-              </div>
-              <span className="font-semibold text-[15px] tracking-tight">CloudIDE</span>
-            </div>
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#071b1e] text-[#0E4D52] dark:text-white transition-colors">
+      {showSplash && <CodeSplash onFinish={() => setShowSplash(false)} />}
 
-            <nav className="hidden md:flex items-center gap-8 text-[11px] font-medium tracking-[0.12em] uppercase text-white/90">
-              <a href="#top" className="hover:text-white transition">Home</a>
-              <a href="#trending" className="hover:text-white transition">Trending</a>
-              <a href="#platform" className="hover:text-white transition">Platform</a>
-              <a href="#metrics" className="hover:text-white transition">Metrics</a>
-            </nav>
+      {/* Floating Curvy Transparent Glass Navbar */}
+      <div className="sticky top-4 z-40 px-4 max-w-6xl mx-auto">
+        <header className="h-14 px-4 sm:px-6 rounded-full bg-gradient-to-r from-[#0E4D52]/85 via-[#15686F]/80 to-[#083438]/85 backdrop-blur-xl border border-white/15 shadow-lg flex items-center justify-between gap-3 text-white">
+          <AnimatedCodeLogo size="sm" />
 
+          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-white/85">
+            <a href="#top" className="hover:text-white transition">Home</a>
+            <a href="#trending" className="hover:text-white transition">Trending Projects</a>
+            <a href="#workflow" className="hover:text-white transition">How It Works</a>
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => dispatch(toggleTheme())}
+              className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              title="Toggle Dark / Light Mode"
+              type="button"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             <button
               onClick={handleLogin}
               disabled={signingIn}
-              className="px-5 py-2.5 rounded-full bg-[#D7FF5A] hover:bg-[#c8f542] text-zinc-950 text-[11px] font-bold tracking-[0.06em] uppercase transition flex items-center gap-2 disabled:opacity-70 cursor-pointer"
+              className="btn-red-beam px-4 py-1.5 rounded-full text-xs font-semibold text-white border border-white/25 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-70"
+              style={{ '--beam-bg': '#78C81E' }}
               type="button"
             >
               {signingIn && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              Launch IDE
+              Sign In
             </button>
-          </header>
+          </div>
+        </header>
+      </div>
 
-          {/* Hero Copy */}
-          <div id="top" className="relative z-10 px-6 text-center max-w-3xl mx-auto pt-4 sm:pt-6">
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="text-[40px] sm:text-[62px] font-semibold tracking-[-0.035em] leading-[1.06]"
-            >
-              Building the future with
-              <br />
-              <span className="font-normal">AI and code</span>
-            </motion.h1>
+      {/* Floating Rounded Glass Hero Container */}
+      <section id="top" className="max-w-6xl mx-auto px-4 pt-8 pb-16">
+        <div className="rounded-[2.75rem] overflow-hidden border border-white/15 shadow-2xl grid grid-cols-1 lg:grid-cols-12 bg-[#0E4D52]">
+          {/* Left Deep Ocean Teal Hero Panel */}
+          <div className="lg:col-span-7 p-8 sm:p-14 flex flex-col justify-between relative overflow-hidden">
+            <div
+              className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-30"
+              style={{ background: '#15686F' }}
+            />
 
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.08 }}
-              className="mt-5 text-[14px] sm:text-[15px] text-white/85 max-w-md mx-auto leading-relaxed font-normal"
-            >
-              Write, generate, preview, and ship full-stack projects from a fast browser workspace built for modern engineers.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.14 }}
-              className="mt-7 flex flex-wrap items-center justify-center gap-3"
-            >
-              <a
-                href="#trending"
-                className="px-6 py-3 rounded-full bg-zinc-950/35 hover:bg-zinc-950/50 border border-white/25 backdrop-blur-sm text-white text-[11px] font-bold tracking-[0.08em] uppercase transition"
+            <div className="relative z-10">
+              <motion.h1
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="font-display glass-ray-text text-6xl sm:text-7xl leading-[1.02] tracking-wide text-white"
               >
-                Explore Projects
-              </a>
+                Build
+                <br />
+                Your
+                <br />
+                Code
+              </motion.h1>
+
+              <p className="mt-6 text-sm sm:text-base text-white/85 max-w-md leading-relaxed">
+                A calm, fast browser workspace where your ideas turn into organized frontend and backend files ready to edit, preview, and run.
+              </p>
+            </div>
+
+            {/* Horizontal Interactive Quick-Start Bar */}
+            <div className="relative z-10 mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-[#083438]/85 p-2 rounded-2xl sm:rounded-full border border-white/15 backdrop-blur-md">
+              <input
+                value={promptIdea}
+                onChange={(e) => setPromptIdea(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+                placeholder="Describe what you want to build..."
+                className="flex-1 bg-transparent px-4 py-2 text-xs sm:text-sm text-white placeholder:text-white/50 outline-none"
+              />
               <button
                 onClick={handleLogin}
                 disabled={signingIn}
-                className="pl-6 pr-2 py-1.5 rounded-full bg-[#D7FF5A] hover:bg-[#c8f542] text-zinc-950 text-[11px] font-bold tracking-[0.08em] uppercase transition flex items-center gap-3 cursor-pointer disabled:opacity-70"
+                className="btn-red-beam px-5 py-2.5 rounded-full text-xs font-semibold text-white transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-70"
+                style={{ '--beam-bg': '#78C81E' }}
                 type="button"
               >
-                <span>Get Started</span>
-                <span className="w-8 h-8 rounded-full bg-zinc-950 text-[#D7FF5A] flex items-center justify-center">
-                  {signingIn ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <ArrowUpRight className="w-4 h-4" />
-                  )}
-                </span>
+                {signingIn ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <>
+                    Start Now <ArrowUpRight className="w-3.5 h-3.5" />
+                  </>
+                )}
               </button>
-            </motion.div>
+            </div>
 
             {error && (
-              <p className="mt-4 text-xs text-white bg-red-600/80 rounded-full px-4 py-1.5 inline-block">
+              <p className="mt-3 text-xs text-white bg-red-600/80 rounded-full px-4 py-1.5 inline-block self-start">
                 {error}
               </p>
             )}
           </div>
 
-          {/* Horizontally Scrolling Floating Showcase Cards */}
-          <div className="relative z-10 mt-12 pb-6 overflow-hidden">
-            <div className="animate-marquee gap-4 px-4">
-              {[...HERO_CARDS, ...HERO_CARDS].map((card, i) => (
-                <div
-                  key={`${card.id}-${i}`}
-                  onClick={handleLogin}
-                  className={`w-[210px] sm:w-[235px] h-[165px] sm:h-[180px] rounded-2xl p-5 flex flex-col justify-between shadow-xl shadow-sky-900/15 cursor-pointer hover:-translate-y-1.5 transition-transform duration-300 shrink-0 ${card.style}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold tracking-[0.1em] uppercase opacity-70">
-                      {card.tag}
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 opacity-50" />
-                  </div>
-                  <div>
-                    <div className="text-[13px] font-medium opacity-80">{card.title}</div>
-                    <div className="mt-1 text-[28px] font-bold tracking-[-0.03em] leading-none">
-                      {card.metric}
-                    </div>
-                    <div className="mt-1.5 text-[11px] opacity-65">{card.sub}</div>
-                  </div>
-                </div>
-              ))}
+          {/* Right Golden Amber Curved Accent Panel */}
+          <div className="lg:col-span-5 bg-[#F5A623] p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+            <div className="flex items-center justify-between text-[#0E4D52]">
+              <span className="font-hand text-sm font-bold tracking-wide">Live Workspace</span>
+              <span className="w-9 h-9 rounded-full bg-[#0E4D52] text-white flex items-center justify-center">
+                <Code2 className="w-4 h-4" />
+              </span>
             </div>
 
-            {/* Subtle rating footer matching the reference */}
-            <div className="mt-7 flex flex-col items-center gap-1.5 text-zinc-900/80">
-              <span className="text-[12px] font-medium tracking-tight">
-                Rated 4.9/5 by developers worldwide
-              </span>
-              <div className="flex items-center gap-0.5 text-amber-400">
-                {[...Array(5)].map((_, idx) => (
-                  <Star key={idx} className="w-3.5 h-3.5 fill-amber-400" />
-                ))}
+            {/* Clean minimal code preview card */}
+            <div className="my-8 rounded-2xl bg-[#083438] text-white p-5 border border-[#0E4D52]/30 shadow-xl font-mono text-xs leading-relaxed">
+              <div className="flex items-center gap-1.5 mb-3">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#F5A623]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#78C81E]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-white/30" />
+                <span className="ml-2 text-[10px] text-white/60">frontend/index.html</span>
               </div>
+              <div className="text-white/90">&lt;div class=&quot;app&quot;&gt;</div>
+              <div className="pl-4 text-[#FDE68A]">&lt;h1&gt;Hello, CloudIDE&lt;/h1&gt;</div>
+              <div className="pl-4 text-white/75">&lt;button&gt;Run Now&lt;/button&gt;</div>
+              <div className="text-white/90">&lt;/div&gt;</div>
             </div>
-          </div>
-        </section>
-      </div>
 
-      {/* Monochrome Tech Stack Marquee */}
-      <div className="py-7 border-b border-zinc-100 overflow-hidden bg-white">
-        <div className="animate-marquee-slow items-center gap-12 px-6">
-          {[...TECH_MARQUEE, ...TECH_MARQUEE].map((item, idx) => (
-            <div
-              key={`${item}-${idx}`}
-              className="flex items-center gap-2.5 text-zinc-400 hover:text-zinc-700 transition shrink-0 select-none"
-            >
-              <span className="w-5 h-5 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center">
-                <Globe className="w-3 h-3 text-zinc-500" />
-              </span>
-              <span className="text-[15px] font-semibold tracking-[-0.02em]">{item}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Editorial Statement Section (matching reference typography) */}
-      <section id="platform" className="max-w-5xl mx-auto px-6 pt-20 pb-14 text-center">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 mb-5">
-          • Platform
-        </div>
-        <h2 className="text-[32px] sm:text-[50px] font-semibold tracking-[-0.035em] leading-[1.12] text-zinc-950">
-          A modern cloud editor
-          <br />
-          dedicated to building{' '}
-          <span className="inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#3BB2F9] text-white align-middle mx-1">
-            <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
-          </span>{' '}
-          smarter
-          <br />
-          <span className="text-zinc-400 font-medium">
-            and{' '}
-            <span className="inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#D7FF5A] text-zinc-950 align-middle mx-1">
-              <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5" />
-            </span>{' '}
-            more adaptive
-          </span>
-        </h2>
-      </section>
-
-      {/* Bento Metrics Grid matching reference */}
-      <section id="metrics" className="max-w-6xl mx-auto px-6 pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Sky-Blue Card */}
-          <div className="rounded-3xl bg-gradient-to-br from-[#0B6BC4] to-[#3CA9F4] text-white p-6 flex flex-col justify-between min-h-[290px]">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-extrabold tracking-tight uppercase">CloudIDE</span>
-              <span className="w-9 h-9 rounded-full bg-white text-zinc-950 flex items-center justify-center">
-                <BarChart3 className="w-4 h-4" />
-              </span>
-            </div>
-            <div className="bg-white text-zinc-950 rounded-2xl p-5 mt-12">
-              <div className="text-[40px] font-bold tracking-[-0.04em] leading-none">100+</div>
-              <p className="mt-2 text-xs text-zinc-600 leading-relaxed">
-                Free starter credits ready for building and previewing complete apps instantly.
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-[#0E4D52] leading-snug">
+                Edit, save &amp; preview static or full-stack builds effortlessly.
               </p>
-            </div>
-          </div>
-
-          {/* Light Gray Editorial Card */}
-          <div className="rounded-3xl bg-[#F4F5F7] text-zinc-950 p-6 flex flex-col justify-between min-h-[290px]">
-            <div>
-              <div className="text-xs font-medium text-zinc-500">End-to-end execution</div>
-              <div className="mt-2 text-[44px] font-semibold tracking-[-0.04em] leading-none">
-                100%
-              </div>
-            </div>
-            <div className="mt-10">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="w-8 h-8 rounded-full bg-zinc-900 text-white text-[10px] font-bold flex items-center justify-center">
-                  H5
-                </span>
-                <span className="w-8 h-8 rounded-full bg-[#1572B6] text-white text-[10px] font-bold flex items-center justify-center -ml-3 border-2 border-[#F4F5F7]">
-                  C3
-                </span>
-                <span className="w-8 h-8 rounded-full bg-[#F7DF1E] text-zinc-950 text-[10px] font-bold flex items-center justify-center -ml-3 border-2 border-[#F4F5F7]">
-                  JS
-                </span>
-                <span className="w-8 h-8 rounded-full bg-[#065AA6] text-white text-[10px] font-bold flex items-center justify-center -ml-3 border-2 border-[#F4F5F7]">
-                  TS
-                </span>
-              </div>
-              <p className="text-xs text-zinc-600 leading-relaxed">
-                “Real file explorer, Monaco editor, live static preview, and integrated terminal working seamlessly together.”
-              </p>
-            </div>
-          </div>
-
-          {/* Electric Lime + Black Stacked Card */}
-          <div className="flex flex-col gap-4 min-h-[290px]">
-            <div className="flex-1 rounded-3xl bg-[#D7FF5A] text-zinc-950 p-6 flex flex-col justify-between">
-              <div className="text-xs font-semibold text-zinc-800">Generated Code</div>
-              <div>
-                <div className="text-[44px] font-bold tracking-[-0.04em] leading-none">
-                  520k+
-                </div>
-                <p className="mt-2 text-xs text-zinc-800 leading-relaxed">
-                  Lines of clean frontend and backend code organized into real folders automatically.
-                </p>
-              </div>
-            </div>
-            <div className="rounded-2xl bg-zinc-950 text-white px-6 py-5 flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">Languages Supported</span>
-              <span className="text-2xl font-bold tracking-[-0.03em]">20+</span>
+              <button
+                onClick={handleLogin}
+                disabled={signingIn}
+                className="px-4 py-2 rounded-full bg-[#0E4D52] hover:bg-[#083438] text-white text-xs font-semibold transition shrink-0 cursor-pointer"
+                type="button"
+              >
+                Open IDE
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Horizontally Scrolling Trending Projects Band */}
-      <section id="trending" className="py-16 bg-[#FAFAFB] border-y border-zinc-100 overflow-hidden">
+      {/* Trending Projects — Deep Ocean Teal with Horizontal Scroll + White Beam Hover */}
+      <section id="trending" className="bg-[#0E4D52] py-20 overflow-hidden text-white">
         <div className="max-w-6xl mx-auto px-6 mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 mb-2">
-              • Trending Projects
-            </div>
-            <h2 className="text-[28px] sm:text-[38px] font-semibold tracking-[-0.035em] leading-tight text-zinc-950">
-              Start fast with trending builds
+            <h2 className="font-display text-4xl sm:text-5xl tracking-wide text-white">
+              Trending Projects
             </h2>
+            <p className="mt-2 text-sm text-white/80">
+              Explore clean starter builds crafted directly inside the workspace.
+            </p>
           </div>
           <button
             onClick={handleLogin}
-            disabled={signingIn}
-            className="pl-5 pr-1.5 py-1.5 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-[11px] font-bold tracking-[0.06em] uppercase transition flex items-center gap-2.5 cursor-pointer"
+            className="btn-red-beam px-5 py-2 rounded-full text-xs font-semibold text-white border border-white/25 transition flex items-center gap-1.5 cursor-pointer"
+            style={{ '--beam-bg': '#083438' }}
             type="button"
           >
-            <span>Open Workspace</span>
-            <span className="w-7 h-7 rounded-full bg-[#D7FF5A] text-zinc-950 flex items-center justify-center">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
+            Open Dashboard <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -430,42 +264,75 @@ export default function LandingPage() {
             <div
               key={`${proj.name}-${idx}`}
               onClick={handleLogin}
-              className={`w-[300px] sm:w-[340px] rounded-3xl p-6 flex flex-col justify-between min-h-[200px] cursor-pointer hover:-translate-y-1 transition-transform duration-300 shrink-0 ${proj.cardClass}`}
+              className="card-white-beam w-[290px] sm:w-[330px] rounded-3xl p-6 flex flex-col justify-between min-h-[205px] cursor-pointer shrink-0 transition-transform duration-300 hover:-translate-y-1 border border-white/10"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-[0.08em] uppercase ${proj.badgeClass}`}
-                  >
-                    {proj.badge}
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FDE68A]">
+                    {proj.label}
                   </span>
-                  <ArrowUpRight className="w-4 h-4 opacity-60" />
+                  <ArrowUpRight className="w-4 h-4 text-white/60" />
                 </div>
-                <h3 className="mt-5 text-[20px] font-semibold tracking-[-0.025em]">
+                <h3 className="font-display text-3xl tracking-wide text-white mt-4">
                   {proj.name}
                 </h3>
-                <p className="mt-2 text-xs opacity-75 leading-relaxed">{proj.desc}</p>
+                <p className="mt-2 text-xs text-white/75 leading-relaxed">{proj.desc}</p>
               </div>
-              <div className="mt-5 pt-3 border-t border-current/10 flex items-center justify-between text-[11px] font-medium opacity-75">
-                <span className="flex items-center gap-1.5">
-                  <TerminalSquare className="w-3.5 h-3.5" /> {proj.stack}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Zap className="w-3 h-3" /> Launch
-                </span>
+              <div className="mt-5 pt-3 border-t border-white/10 text-[11px] font-medium text-white/70">
+                {proj.stack}
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Clean Minimal Footer */}
-      <footer className="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-        <div className="flex items-center gap-2 font-semibold text-zinc-900">
-          <Code2 className="w-4 h-4 text-[#0B6BC4]" />
-          <span>CloudIDE</span>
+      {/* Simple Workflow Steps — Cream Light / Deep Dark Canvas */}
+      <section
+        id="workflow"
+        className="max-w-6xl mx-auto px-6 py-20"
+      >
+        <div className="text-center mb-12">
+          <h2 className="font-display text-4xl sm:text-5xl tracking-wide text-[#0E4D52] dark:text-white">
+            Easy Steps To Ship
+          </h2>
+          <p className="mt-2 text-sm text-[#0E4D52]/75 dark:text-white/70">
+            Three calm steps from idea to working application.
+          </p>
         </div>
-        <div>Secured with Firebase Auth, Redis Sessions &amp; MongoDB Atlas.</div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {WORKFLOW_STEPS.map(({ step, title, desc, icon: Icon }) => (
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, amount: 0.25 }}
+              transition={{ duration: 0.45 }}
+              className="rounded-3xl p-7 bg-white dark:bg-[#083438] border border-[#0E4D52]/10 dark:border-white/10 shadow-sm"
+            >
+              <div className="flex items-center justify-between mb-5">
+                <span className="font-display text-3xl text-[#F5A623]">{step}</span>
+                <span className="w-10 h-10 rounded-full bg-[#0E4D52] dark:bg-[#15686F] text-white flex items-center justify-center">
+                  <Icon className="w-4 h-4" />
+                </span>
+              </div>
+              <h3 className="font-display text-2xl text-[#0E4D52] dark:text-white">{title}</h3>
+              <p className="mt-2 text-xs text-[#0E4D52]/75 dark:text-white/75 leading-relaxed">
+                {desc}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Deep Ocean Teal Footer */}
+      <footer className="bg-[#0E4D52] text-white py-10 px-6">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <AnimatedCodeLogo size="sm" />
+          <p className="text-xs text-white/75 font-hand">
+            Made By Om Aman Srivastava
+          </p>
+        </div>
       </footer>
     </div>
   );
