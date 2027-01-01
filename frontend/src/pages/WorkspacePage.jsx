@@ -287,20 +287,21 @@ export default function WorkspacePage() {
 
         {/* Explorer */}
         {showExplorer && (
-          <div className="w-60 max-w-[45vw] shrink-0 h-full overflow-hidden">
+          <div className="w-56 max-w-[42vw] shrink-0 h-full overflow-hidden">
             <FileExplorer
               onOpenFile={handleOpenFile}
               onCreateItem={handleCreateItem}
               onRenameItem={handleRenameItem}
               onDeleteItem={handleDeleteItem}
               onRefresh={loadTree}
+              onClose={() => dispatch(toggleExplorer())}
             />
           </div>
         )}
 
         {/* Center Editor + Bottom Terminal */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-0">
-          <div className="flex-1 min-h-0">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-hidden">
             <EditorPanel
               onSaveTab={handleSaveTab}
               onRunProject={handleRunProject}
@@ -310,7 +311,7 @@ export default function WorkspacePage() {
             />
           </div>
           {showTerminal && (
-            <div className="h-56 shrink-0">
+            <div className="h-56 shrink-0 overflow-hidden">
               <TerminalPanel projectId={projectId} />
             </div>
           )}
@@ -318,8 +319,12 @@ export default function WorkspacePage() {
 
         {/* Right AI Chat */}
         {showAiPanel && (
-          <div className="w-80 max-w-[85vw] shrink-0 h-full overflow-hidden">
-            <AiChatPanel projectId={projectId} onFileChanged={handleAiFileChanged} />
+          <div className="w-72 lg:w-80 max-w-[45vw] shrink-0 h-full overflow-hidden">
+            <AiChatPanel
+              projectId={projectId}
+              onFileChanged={handleAiFileChanged}
+              onClose={() => dispatch(toggleAiPanel())}
+            />
           </div>
         )}
       </div>

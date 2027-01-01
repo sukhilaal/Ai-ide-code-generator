@@ -34,7 +34,7 @@ export default function EditorPanel({ onSaveTab, onRunProject, running = false, 
   return (
     <div className="h-full flex flex-col bg-white dark:bg-zinc-950 min-w-0">
       {/* Tabs + Mode toggle bar */}
-      <div className="h-9 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 flex items-center justify-between shrink-0">
+      <div className="h-9 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 flex items-center justify-between shrink-0 overflow-hidden">
         <div className="flex items-center overflow-x-auto no-scrollbar h-full flex-1 min-w-0">
           {tabs.map((tab) => {
             const isActive = tab._id === activeTabId;

@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { Command, Send, Square, Wrench, Loader2, TerminalSquare, User } from 'lucide-react';
+import { Command, Send, Square, Wrench, Loader2, TerminalSquare, User, PanelRightClose } from 'lucide-react';
 import { setCredits } from '../store/authSlice.js';
 import { API_BASE_URL } from '../lib/api.js';
 
-export default function AiChatPanel({ projectId, onFileChanged }) {
+export default function AiChatPanel({ projectId, onFileChanged, onClose }) {
   const dispatch = useDispatch();
   const [messages, setMessages] = useState([
     {
@@ -150,11 +150,23 @@ export default function AiChatPanel({ projectId, onFileChanged }) {
           <Command className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
           Agent
         </div>
-        {working && (
-          <span className="flex items-center gap-1 text-[11px] text-indigo-400">
-            <Loader2 className="w-3 h-3 animate-spin" /> Working...
-          </span>
-        )}
+        <div className="flex items-center gap-1.5">
+          {working && (
+            <span className="flex items-center gap-1 text-[11px] text-indigo-400">
+              <Loader2 className="w-3 h-3 animate-spin" /> Working...
+            </span>
+          )}
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+              title="Hide Agent"
+              type="button"
+            >
+              <PanelRightClose className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-3">

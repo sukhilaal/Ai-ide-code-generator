@@ -8,6 +8,7 @@ import {
   Pencil,
   Trash2,
   RefreshCw,
+  PanelLeftClose,
 } from 'lucide-react';
 import {
   toggleExpand,
@@ -22,6 +23,7 @@ export default function FileExplorer({
   onRenameItem,
   onDeleteItem,
   onRefresh,
+  onClose,
 }) {
   const dispatch = useDispatch();
   const { tree, expandedIds, activeTabId, selectedFolderId } = useSelector((s) => s.editor);
@@ -186,6 +188,16 @@ export default function FileExplorer({
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+              title="Hide Explorer"
+              type="button"
+            >
+              <PanelLeftClose className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
