@@ -95,6 +95,31 @@ app.get('/health', (_req, res) => {
   });
 });
 
+// Diagnostic health endpoint checking all downstream microservices
+app.get('/health/services', async (_req, res) => {
+  const entries = await Promise.all(
+    Object.entries(SERVICES).map(async ([name, url]) => {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        const r = await fetch(`${url}/health`, { signal: controller.signal });
+        clearTimeout(timer);
+        return [name, { ok: r.ok, status: r.status }];
+      } catch (err) {
+        return [name, { ok: false, error: err.message }];
+      }
+    })
+  );
+  const services = Object.fromEntries(entries);
+  const allOk = Object.values(services).every((s) => s.ok);
+  res.status(allOk ? 200 : 503).json({
+    gateway: 'ok',
+    allOk,
+    services,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Rate limiters for sensitive routes
 const aiLimiter = rateLimit({
   windowMs: 60 * 1000,

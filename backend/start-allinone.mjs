@@ -23,9 +23,12 @@ const sharedInternalEnv = {
   PAYMENT_SERVICE_URL: 'http://127.0.0.1:8006',
 };
 
-const children = [];
+const children = new Map();
+let shuttingDown = false;
 
-for (const svc of services) {
+function startService(svc) {
+  if (shuttingDown) return;
+
   const child = spawn('node', ['src/index.js'], {
     cwd: svc.cwd,
     env: {
@@ -42,21 +45,32 @@ for (const svc of services) {
   child.stderr.on('data', (chunk) => {
     process.stderr.write(`[${svc.name}] ${chunk}`);
   });
-  child.on('exit', (code) => {
-    console.log(`[supervisor] ${svc.name} exited with code ${code}`);
+  child.on('exit', (code, signal) => {
+    console.log(`[supervisor] ${svc.name} exited (code=${code}, signal=${signal})`);
+    children.delete(svc.name);
+    if (shuttingDown) return;
+
     if (svc.name === 'gateway') {
       shutdown(code || 0);
+      return;
     }
+
+    // Automatically restart crashed microservices after a brief delay
+    console.log(`[supervisor] restarting ${svc.name} in 3s...`);
+    setTimeout(() => startService(svc), 3000);
   });
 
-  children.push(child);
+  children.set(svc.name, child);
 }
 
-let shuttingDown = false;
+for (const svc of services) {
+  startService(svc);
+}
+
 function shutdown(code = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
-  for (const child of children) {
+  for (const child of children.values()) {
     try {
       child.kill('SIGTERM');
     } catch {
