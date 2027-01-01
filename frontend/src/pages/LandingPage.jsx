@@ -202,7 +202,7 @@ export default function LandingPage() {
               <div className="w-8 h-8 rounded-lg bg-white text-[#065AA6] flex items-center justify-center font-extrabold text-sm tracking-tighter">
                 <Code2 className="w-4 h-4 stroke-[2.5]" />
               </div>
-              <span className="font-semibold text-[15px] tracking-tight">CloudIDE</span>
+              <span className="font-semibold text-[15px] tracking-tight">Your Ai-IDE</span>
             </div>
 
             <nav className="hidden md:flex items-center gap-8 text-[11px] font-medium tracking-[0.12em] uppercase text-white/90">
@@ -532,7 +532,7 @@ export default function LandingPage() {
       <footer className="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
         <div className="flex items-center gap-2 font-semibold text-zinc-900">
           <Code2 className="w-4 h-4 text-[#0B6BC4]" />
-          <span>CloudIDE</span>
+          <span>Your Ai-IDE</span>
         </div>
         <div>Secured with Firebase Auth, Redis Sessions &amp; MongoDB Atlas.</div>
       </footer>

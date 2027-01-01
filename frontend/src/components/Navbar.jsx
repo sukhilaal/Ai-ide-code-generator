@@ -22,7 +22,7 @@ export default function Navbar({ rightSlot = null }) {
           <span className="w-8 h-8 rounded-lg bg-[#065AA6] text-white flex items-center justify-center shadow-sm">
             <Code2 className="w-4 h-4 stroke-[2.5]" />
           </span>
-          <span className="hidden sm:inline text-zinc-950 dark:text-white">CloudIDE</span>
+          <span className="hidden sm:inline text-zinc-950 dark:text-white">Your Ai-IDE</span>
         </Link>
         {rightSlot}
       </div>
