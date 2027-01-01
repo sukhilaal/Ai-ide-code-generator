@@ -52,10 +52,10 @@ export default function LoadingSplash({ onFinish }) {
         clearInterval(typer);
         setDoneTyping(true);
       }
-    }, 68);
+    }, 52);
 
-    const exitTimer = setTimeout(() => setExiting(true), 3100);
-    const doneTimer = setTimeout(() => onFinish?.(), 3950);
+    const exitTimer = setTimeout(() => setExiting(true), 3900);
+    const doneTimer = setTimeout(() => onFinish?.(), 4750);
 
     return () => {
       clearInterval(typer);
