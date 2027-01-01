@@ -1,11 +1,46 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Code2 } from 'lucide-react';
 
 const CREDIT_TEXT = 'Made by Om Aman Srivastava';
 
+function AnimatedCodeIcon() {
+  return (
+    <svg
+      width="34"
+      height="34"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#065AA6"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Left bracket < */}
+      <motion.path
+        d="M8 7l-5 5 5 5"
+        animate={{ x: [0, -1.6, 0] }}
+        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Center slash / */}
+      <motion.path
+        d="M14.5 4l-5 16"
+        animate={{ opacity: [1, 0.45, 1] }}
+        transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Right bracket > */}
+      <motion.path
+        d="M16 7l5 5-5 5"
+        animate={{ x: [0, 1.6, 0] }}
+        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+      />
+    </svg>
+  );
+}
+
 export default function LoadingSplash({ onFinish }) {
   const [typed, setTyped] = useState('');
+  const [doneTyping, setDoneTyping] = useState(false);
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
 
@@ -14,15 +49,18 @@ export default function LoadingSplash({ onFinish }) {
     const typer = setInterval(() => {
       char += 1;
       setTyped(CREDIT_TEXT.slice(0, char));
-      if (char >= CREDIT_TEXT.length) clearInterval(typer);
+      if (char >= CREDIT_TEXT.length) {
+        clearInterval(typer);
+        setDoneTyping(true);
+      }
     }, 68);
 
     const prog = setInterval(() => {
       setProgress((p) => (p >= 100 ? 100 : p + 4));
     }, 95);
 
-    const exitTimer = setTimeout(() => setExiting(true), 2900);
-    const doneTimer = setTimeout(() => onFinish?.(), 3750);
+    const exitTimer = setTimeout(() => setExiting(true), 3100);
+    const doneTimer = setTimeout(() => onFinish?.(), 3950);
 
     return () => {
       clearInterval(typer);
@@ -50,7 +88,7 @@ export default function LoadingSplash({ onFinish }) {
       }}
     >
       <div className="flex flex-col items-center text-center">
-        {/* Zoom-in logo portal */}
+        {/* Zoom-in animated </> logo portal */}
         <motion.div
           initial={{ opacity: 0, scale: 0.85 }}
           animate={
@@ -65,7 +103,7 @@ export default function LoadingSplash({ onFinish }) {
           }
           className="relative z-20 w-16 h-16 rounded-2xl bg-white text-[#065AA6] flex items-center justify-center shadow-xl shadow-sky-900/20 mb-5 will-change-transform"
         >
-          <Code2 className="w-8 h-8 stroke-[2.5]" />
+          <AnimatedCodeIcon />
         </motion.div>
 
         {/* Secondary content fades out cleanly while logo zooms in */}
@@ -89,10 +127,24 @@ export default function LoadingSplash({ onFinish }) {
             />
           </div>
 
-          {/* Electric lime/yellow pill with typing credit */}
-          <div className="mt-8 px-6 py-2.5 rounded-full bg-[#D7FF5A] text-zinc-950 shadow-xl shadow-sky-900/15 text-xs sm:text-sm font-bold tracking-[-0.01em] min-w-[250px] text-center">
+          {/* Electric lime/yellow pill with typing credit + animated ✌️ */}
+          <div className="mt-8 px-6 py-2.5 rounded-full bg-[#D7FF5A] text-zinc-950 shadow-xl shadow-sky-900/15 text-xs sm:text-sm font-bold tracking-[-0.01em] min-w-[275px] text-center inline-flex items-center justify-center gap-1.5">
             <span>{typed}</span>
-            <span className="ml-0.5 inline-block w-[2px] h-3.5 bg-zinc-950 align-middle animate-pulse" />
+            {doneTyping ? (
+              <motion.span
+                initial={{ scale: 0, rotate: -20 }}
+                animate={{ scale: 1, rotate: [0, 18, -12, 16, 0] }}
+                transition={{
+                  scale: { duration: 0.28, ease: 'backOut' },
+                  rotate: { duration: 1.2, repeat: Infinity, repeatDelay: 0.4, ease: 'easeInOut' },
+                }}
+                className="inline-block origin-bottom"
+              >
+                ✌️
+              </motion.span>
+            ) : (
+              <span className="inline-block w-[2px] h-3.5 bg-zinc-950 align-middle animate-pulse" />
+            )}
           </div>
 
           <button
