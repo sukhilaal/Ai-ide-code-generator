@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { Sparkles, Send, Square, Wrench, Loader2, Bot, User } from 'lucide-react';
+import { Command, Send, Square, Wrench, Loader2, TerminalSquare, User } from 'lucide-react';
 import { setCredits } from '../store/authSlice.js';
 import { API_BASE_URL } from '../lib/api.js';
 
@@ -147,8 +147,8 @@ export default function AiChatPanel({ projectId, onFileChanged }) {
     <aside className="h-full flex flex-col bg-zinc-50 dark:bg-zinc-900/90 border-l border-zinc-200 dark:border-zinc-800">
       <div className="h-9 px-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-          AI Agent
+          <Command className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+          Agent
         </div>
         {working && (
           <span className="flex items-center gap-1 text-[11px] text-indigo-400">
@@ -164,8 +164,8 @@ export default function AiChatPanel({ projectId, onFileChanged }) {
             className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             {msg.role === 'assistant' && (
-              <div className="w-6 h-6 rounded-md bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
-                <Bot className="w-3.5 h-3.5" />
+              <div className="w-6 h-6 rounded-md bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
+                <TerminalSquare className="w-3.5 h-3.5" />
               </div>
             )}
 

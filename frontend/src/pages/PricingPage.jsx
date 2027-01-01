@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Check, Loader2, Sparkles, ArrowLeft } from 'lucide-react';
+import { Check, Loader2, Layers, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import { api, getErrorMessage } from '../lib/api.js';
@@ -107,8 +107,8 @@ export default function PricingPage() {
         </Link>
 
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-500 mb-4">
-            <Sparkles className="w-3.5 h-3.5" /> Power your AI Coding Agent
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#D7FF5A] text-zinc-950 mb-4">
+            <Layers className="w-3.5 h-3.5" /> Flexible Developer Credits
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Credits & Pricing</h1>
           <p className="mt-2 text-sm text-zinc-500">

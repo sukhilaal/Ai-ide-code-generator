@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Files,
-  Sparkles,
+  MessageSquareCode,
   Terminal as TerminalIcon,
   ArrowLeft,
   Loader2,
@@ -263,13 +263,13 @@ export default function WorkspacePage() {
             onClick={() => dispatch(toggleAiPanel())}
             className={`p-2 rounded-lg transition ${
               showAiPanel
-                ? 'bg-indigo-500/15 text-indigo-500'
+                ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white'
                 : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
             }`}
-            title="Toggle AI Chat"
+            title="Toggle Agent Chat"
             type="button"
           >
-            <Sparkles className="w-4 h-4" />
+            <MessageSquareCode className="w-4 h-4" />
           </button>
           <button
             onClick={() => dispatch(toggleTerminal())}
