@@ -41,7 +41,6 @@ function AnimatedCodeIcon() {
 export default function LoadingSplash({ onFinish }) {
   const [typed, setTyped] = useState('');
   const [doneTyping, setDoneTyping] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
@@ -55,16 +54,11 @@ export default function LoadingSplash({ onFinish }) {
       }
     }, 68);
 
-    const prog = setInterval(() => {
-      setProgress((p) => (p >= 100 ? 100 : p + 4));
-    }, 95);
-
     const exitTimer = setTimeout(() => setExiting(true), 3100);
     const doneTimer = setTimeout(() => onFinish?.(), 3950);
 
     return () => {
       clearInterval(typer);
-      clearInterval(prog);
       clearTimeout(exitTimer);
       clearTimeout(doneTimer);
     };
@@ -119,12 +113,43 @@ export default function LoadingSplash({ onFinish }) {
             Preparing your workspace...
           </p>
 
-          {/* Minimal progress bar */}
-          <div className="mt-7 w-56 h-1.5 rounded-full bg-white/25 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-white transition-all duration-100 ease-linear"
-              style={{ width: `${progress}%` }}
-            />
+          {/* Neon wave loading animation */}
+          <div className="mt-7 w-64 h-10 flex items-center justify-center overflow-hidden">
+            <svg
+              viewBox="0 0 260 40"
+              className="w-full h-full overflow-visible"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <filter id="neonGlow" x="-30%" y="-80%" width="160%" height="260%">
+                  <feGaussianBlur stdDeviation="2.6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              {/* Soft flowing secondary wave */}
+              <motion.path
+                d="M0 20 Q 16 6, 32 20 T 64 20 T 96 20 T 128 20 T 160 20 T 192 20 T 224 20 T 256 20 T 288 20 T 320 20"
+                stroke="rgba(255,255,255,0.65)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                animate={{ x: [0, -64] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+              />
+              {/* Bright neon lime primary wave */}
+              <motion.path
+                d="M0 20 Q 16 4, 32 20 T 64 20 T 96 20 T 128 20 T 160 20 T 192 20 T 224 20 T 256 20 T 288 20 T 320 20"
+                stroke="#D7FF5A"
+                strokeWidth="3"
+                strokeLinecap="round"
+                filter="url(#neonGlow)"
+                animate={{ x: [-64, 0] }}
+                transition={{ duration: 1.15, repeat: Infinity, ease: 'linear' }}
+              />
+            </svg>
           </div>
 
           {/* Electric lime/yellow pill with typing credit + animated ✌️ */}
