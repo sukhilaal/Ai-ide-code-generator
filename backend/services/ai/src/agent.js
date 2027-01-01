@@ -20,6 +20,7 @@ export function buildAgentGraph({ projectId, userId, emit }) {
     model: modelId,
     apiKey,
     temperature: 0.2,
+    maxTokens: Number(process.env.OPENROUTER_MAX_TOKENS || 4096),
     streaming: true,
     configuration: {
       baseURL,
